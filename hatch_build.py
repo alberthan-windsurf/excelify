@@ -6,7 +6,7 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 FRONTEND_DIR = Path("apps/excelify_viewer/frontend")
 DIST_DIR = FRONTEND_DIR / "dist"
-PYTHON_PACKAGE_FRONTEND_DIST_DIR = Path("apps/excelify_viewer/backend/frontend_dist")
+PYTHON_PACKAGE_FRONTEND_DIST_DIR = Path("apps/excelify_viewer/api/api_dist")
 
 class CustomBuildHook(BuildHookInterface):
     def initialize(self, version, build_data):
