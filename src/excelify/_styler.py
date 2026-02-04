@@ -33,6 +33,47 @@ from excelify._types import RawInput
 
 PIXEL_TO_EXCEL_WIDTH_RATIO = 12
 
+# Color name to hex mapping - defined at module level to avoid recreation on each call
+_COLOR_MAP = {
+    "black": "000000",
+    "white": "FFFFFF",
+    "red": "FF0000",
+    "green": "008000",
+    "blue": "0000FF",
+    "yellow": "FFFF00",
+    "cyan": "00FFFF",
+    "magenta": "FF00FF",
+    "orange": "FFA500",
+    "purple": "800080",
+    "pink": "FFC0CB",
+    "brown": "A52A2A",
+    "gray": "808080",
+    "grey": "808080",
+    "lime": "00FF00",
+    "navy": "000080",
+    "teal": "008080",
+    "olive": "808000",
+    "maroon": "800000",
+    "silver": "C0C0C0",
+    "gold": "FFD700",
+    "violet": "EE82EE",
+    "indigo": "4B0082",
+    "coral": "FF7F50",
+    "salmon": "FA8072",
+    "khaki": "F0E68C",
+    "crimson": "DC143C",
+    "chocolate": "D2691E",
+    "darkblue": "00008B",
+    "darkgreen": "006400",
+    "darkred": "8B0000",
+    "lightblue": "ADD8E6",
+    "lightgreen": "90EE90",
+    "lightgray": "D3D3D3",
+    "lightgrey": "D3D3D3",
+    "darkgray": "A9A9A9",
+    "darkgrey": "A9A9A9",
+}
+
 
 @dataclass(frozen=True)
 class NumberFormatter:
@@ -102,49 +143,9 @@ def _color_to_hex(color: str) -> str:
     """
     Converts known color name into a hex value so openpyxl can understand.
     """
-    color_map = {
-        "black": "000000",
-        "white": "FFFFFF",
-        "red": "FF0000",
-        "green": "008000",
-        "blue": "0000FF",
-        "yellow": "FFFF00",
-        "cyan": "00FFFF",
-        "magenta": "FF00FF",
-        "orange": "FFA500",
-        "purple": "800080",
-        "pink": "FFC0CB",
-        "brown": "A52A2A",
-        "gray": "808080",
-        "grey": "808080",
-        "lime": "00FF00",
-        "navy": "000080",
-        "teal": "008080",
-        "olive": "808000",
-        "maroon": "800000",
-        "silver": "C0C0C0",
-        "gold": "FFD700",
-        "violet": "EE82EE",
-        "indigo": "4B0082",
-        "coral": "FF7F50",
-        "salmon": "FA8072",
-        "khaki": "F0E68C",
-        "crimson": "DC143C",
-        "chocolate": "D2691E",
-        "darkblue": "00008B",
-        "darkgreen": "006400",
-        "darkred": "8B0000",
-        "lightblue": "ADD8E6",
-        "lightgreen": "90EE90",
-        "lightgray": "D3D3D3",
-        "lightgrey": "D3D3D3",
-        "darkgray": "A9A9A9",
-        "darkgrey": "A9A9A9",
-    }
-
     normalized_color = color.lower().strip()
-    if normalized_color in color_map:
-        return color_map[normalized_color]
+    if normalized_color in _COLOR_MAP:
+        return _COLOR_MAP[normalized_color]
     else:
         # If color is already a hex code (with or without #), return it
         if normalized_color.startswith("#"):
