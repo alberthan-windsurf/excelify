@@ -102,9 +102,8 @@ class TreeToCellExpr(Transformer):
         return Constant(float(n))
 
 
-def create_parser(cellpos_to_cellref):
-    return Lark(
-        r"""
+# Pre-defined grammar string avoids re-creating it on every create_parser call.
+_GRAMMAR = r"""
     ?excel_expr: SIGNED_NUMBER -> number
                | "="expr
 
@@ -132,7 +131,12 @@ def create_parser(cellpos_to_cellref):
     %import common.UCASE_LETTER
     %import common.WS
     %ignore WS
-    """,
+    """
+
+
+def create_parser(cellpos_to_cellref):
+    return Lark(
+        _GRAMMAR,
         start="excel_expr",
         parser="lalr",
         transformer=TreeToCellExpr(cellpos_to_cellref),

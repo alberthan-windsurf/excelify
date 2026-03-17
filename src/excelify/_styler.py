@@ -98,64 +98,65 @@ def _apply_format(formatter: Formatter, formatted_value: FormattedValue):
             raise ValueError("Impossible")
 
 
+_COLOR_NAME_TO_HEX: dict[str, str] = {
+    "black": "000000",
+    "white": "FFFFFF",
+    "red": "FF0000",
+    "green": "008000",
+    "blue": "0000FF",
+    "yellow": "FFFF00",
+    "cyan": "00FFFF",
+    "magenta": "FF00FF",
+    "orange": "FFA500",
+    "purple": "800080",
+    "pink": "FFC0CB",
+    "brown": "A52A2A",
+    "gray": "808080",
+    "grey": "808080",
+    "lime": "00FF00",
+    "navy": "000080",
+    "teal": "008080",
+    "olive": "808000",
+    "maroon": "800000",
+    "silver": "C0C0C0",
+    "gold": "FFD700",
+    "violet": "EE82EE",
+    "indigo": "4B0082",
+    "coral": "FF7F50",
+    "salmon": "FA8072",
+    "khaki": "F0E68C",
+    "crimson": "DC143C",
+    "chocolate": "D2691E",
+    "darkblue": "00008B",
+    "darkgreen": "006400",
+    "darkred": "8B0000",
+    "lightblue": "ADD8E6",
+    "lightgreen": "90EE90",
+    "lightgray": "D3D3D3",
+    "lightgrey": "D3D3D3",
+    "darkgray": "A9A9A9",
+    "darkgrey": "A9A9A9",
+}
+
+_HEX_CHARS = frozenset("0123456789abcdef")
+
+
 def _color_to_hex(color: str) -> str:
     """
     Converts known color name into a hex value so openpyxl can understand.
     """
-    color_map = {
-        "black": "000000",
-        "white": "FFFFFF",
-        "red": "FF0000",
-        "green": "008000",
-        "blue": "0000FF",
-        "yellow": "FFFF00",
-        "cyan": "00FFFF",
-        "magenta": "FF00FF",
-        "orange": "FFA500",
-        "purple": "800080",
-        "pink": "FFC0CB",
-        "brown": "A52A2A",
-        "gray": "808080",
-        "grey": "808080",
-        "lime": "00FF00",
-        "navy": "000080",
-        "teal": "008080",
-        "olive": "808000",
-        "maroon": "800000",
-        "silver": "C0C0C0",
-        "gold": "FFD700",
-        "violet": "EE82EE",
-        "indigo": "4B0082",
-        "coral": "FF7F50",
-        "salmon": "FA8072",
-        "khaki": "F0E68C",
-        "crimson": "DC143C",
-        "chocolate": "D2691E",
-        "darkblue": "00008B",
-        "darkgreen": "006400",
-        "darkred": "8B0000",
-        "lightblue": "ADD8E6",
-        "lightgreen": "90EE90",
-        "lightgray": "D3D3D3",
-        "lightgrey": "D3D3D3",
-        "darkgray": "A9A9A9",
-        "darkgrey": "A9A9A9",
-    }
-
     normalized_color = color.lower().strip()
-    if normalized_color in color_map:
-        return color_map[normalized_color]
-    else:
-        # If color is already a hex code (with or without #), return it
-        if normalized_color.startswith("#"):
-            return normalized_color[1:]
-        elif len(normalized_color) == 6 and all(
-            c in "0123456789abcdef" for c in normalized_color
-        ):
-            return normalized_color.upper()
-        else:
-            # Default to black if color is not recognized
-            return "000000"
+    if normalized_color in _COLOR_NAME_TO_HEX:
+        return _COLOR_NAME_TO_HEX[normalized_color]
+    # If color is already a hex code (with or without #), return it
+    if normalized_color.startswith("#"):
+        return normalized_color[1:]
+    if len(normalized_color) == 6 and all(
+        c in _HEX_CHARS for c in normalized_color
+    ):
+        return normalized_color.upper()
+    # Default to black if color is not recognized
+    return "000000"
 
 
 def _apply_format_excel(formatter: Formatter, sheet_cell: openpyxl.cell.Cell):
@@ -182,11 +183,13 @@ def _apply_format_excel(formatter: Formatter, sheet_cell: openpyxl.cell.Cell):
 
 
 class Predicate:
-    def __init__(self, *, columns: Sequence[str] | None, rows: Sequence[int] | None):
-        self._columns = columns
-        self._rows = rows
+    __slots__ = ("_columns", "_rows")
 
-        if all(e is None for e in [self._columns, self._rows]):
+    def __init__(self, *, columns: Sequence[str] | None, rows: Sequence[int] | None):
+        self._columns = frozenset(columns) if columns is not None else None
+        self._rows = frozenset(rows) if rows is not None else None
+
+        if self._columns is None and self._rows is None:
             raise ValueError("None of the conditions is defined.")
 
     def __call__(self, cell: Cell) -> bool:

@@ -37,7 +37,7 @@ class CellMapping:
 
     def _get_display_column_indices(self, df: ExcelFrame):
         column_groups = df.style.column_groups
-        included_columns = [col for _, columns in column_groups for col in columns]
+        included_columns = {col for _, columns in column_groups for col in columns}
         remaining_columns = [col for col in df.columns if col not in included_columns]
         counter = 0
         res = {}

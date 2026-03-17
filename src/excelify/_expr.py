@@ -532,7 +532,7 @@ class SumCol(Expr):
 
     def get_cell_expr(self, df: ExcelFrame, idx: int) -> CellExpr:
         from_df = self.from_ if self.from_ is not None else df
-        column = [cell for cell in from_df[self._col_name]]
+        column = list(from_df[self._col_name])
         return SumCellsRef(column)
 
     def _fallback_repr(self) -> str:
@@ -584,7 +584,7 @@ class AverageCol(Expr):
 
     def get_cell_expr(self, df: ExcelFrame, idx: int) -> CellExpr:
         from_df = self.from_ if self.from_ is not None else df
-        column = [cell for cell in from_df[self._col_name]]
+        column = list(from_df[self._col_name])
         return AverageCellsRef(column)
 
     def _fallback_repr(self) -> str:
@@ -636,7 +636,7 @@ class SumProdCol(Expr):
 
     def get_cell_expr(self, df: ExcelFrame, idx: int) -> CellExpr:
         from_df = self.from_ if self.from_ is not None else df
-        columns = [[cell for cell in from_df[col_name]] for col_name in self._col_names]
+        columns = [list(from_df[col_name]) for col_name in self._col_names]
         return SumProdCellsRef(columns)
 
     def _fallback_repr(self) -> str:

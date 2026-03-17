@@ -450,7 +450,7 @@ class ExcelFrame:
 
     def _get_display_column_indices(self) -> dict[str, int]:
         column_groups = self.style.column_groups
-        included_columns = [col for _, columns in column_groups for col in columns]
+        included_columns = {col for _, columns in column_groups for col in columns}
         remaining_columns = [col for col in self.columns if col not in included_columns]
         counter = 0
         res = {}
@@ -684,7 +684,7 @@ def concat(dfs: Iterable[ExcelFrame]) -> ExcelFrame:
     for i, df in enumerate(dfs):
         if i == 0:
             input = {
-                col_name: [cell for cell in cells]
+                col_name: list(cells)
                 for col_name, cells in df._input.items()
             }
         else:

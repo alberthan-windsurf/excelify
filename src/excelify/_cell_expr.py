@@ -209,7 +209,7 @@ class SumCellsRef(CellExpr):
 
     @property
     def dependencies(self) -> list[Cell]:
-        return [cell for cell in self._cells]
+        return self._cells
 
     def to_formula(self, mapping: CellMapping, *, raise_if_missing: bool) -> RawInput:
         from_cell = _get_cell_mapping(self._cells[0].element, mapping, raise_if_missing)
@@ -228,16 +228,15 @@ class SumCellsRef(CellExpr):
         return False
 
     def update_cell_refs(self, ref_map: Mapping[Element, Cell]) -> CellExpr:
-        if any(self._cells[i].element in ref_map for i in range(len(self._cells))):
-            cells = []
-            for i in range(len(self._cells)):
-                if self._cells[i].element in ref_map:
-                    cells.append(ref_map[self._cells[i].element])
-                else:
-                    cells.append(self._cells[i])
-            return SumCellsRef(cells)
-        else:
-            return self
+        changed = False
+        cells = []
+        for cell in self._cells:
+            if cell.element in ref_map:
+                cells.append(ref_map[cell.element])
+                changed = True
+            else:
+                cells.append(cell)
+        return SumCellsRef(cells) if changed else self
 
 
 class AverageCellsRef(CellExpr):
@@ -247,7 +246,7 @@ class AverageCellsRef(CellExpr):
 
     @property
     def dependencies(self) -> list[Cell]:
-        return [cell for cell in self._cells]
+        return self._cells
 
     def to_formula(self, mapping: CellMapping, *, raise_if_missing: bool) -> RawInput:
         from_cell = _get_cell_mapping(self._cells[0].element, mapping, raise_if_missing)
@@ -266,16 +265,15 @@ class AverageCellsRef(CellExpr):
         return False
 
     def update_cell_refs(self, ref_map: Mapping[Element, Cell]) -> CellExpr:
-        if any(self._cells[i].element in ref_map for i in range(len(self._cells))):
-            cells = []
-            for i in range(len(self._cells)):
-                if self._cells[i].element in ref_map:
-                    cells.append(ref_map[self._cells[i].element])
-                else:
-                    cells.append(self._cells[i])
-            return AverageCellsRef(cells)
-        else:
-            return self
+        changed = False
+        cells = []
+        for cell in self._cells:
+            if cell.element in ref_map:
+                cells.append(ref_map[cell.element])
+                changed = True
+            else:
+                cells.append(cell)
+        return AverageCellsRef(cells) if changed else self
 
 
 class SumProdCellsRef(CellExpr):
